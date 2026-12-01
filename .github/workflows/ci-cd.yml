@@ -12,8 +12,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install
@@ -29,7 +29,7 @@ jobs:
             --build-arg GIT_SHA=${{ github.sha }} \
             --build-arg DEPLOYED_BY="GitHub Actions" app
           docker save $IMAGE:${{ github.sha }} -o image.tar
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: image
           path: image.tar
@@ -42,7 +42,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: image
       - name: Push to GitHub Container Registry
