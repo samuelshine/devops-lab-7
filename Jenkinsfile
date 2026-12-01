@@ -1,5 +1,8 @@
 pipeline {
   agent any
+  triggers {
+    pollSCM('* * * * *')   // check GitHub every minute
+  }
   environment {
     IMAGE = 'pipeline-demo'
     APP_PORT = '8081'
