@@ -1,6 +1,6 @@
 FROM node:22-alpine
 LABEL org.opencontainers.image.source="https://github.com/samuelshine/devops-lab-7"
-ARG APP_VERSION=1.0.0
+ARG APP_VERSION=1.1.0
 ARG BUILD_NUMBER=local
 ARG GIT_SHA=unknown
 ARG DEPLOYED_BY=manual
