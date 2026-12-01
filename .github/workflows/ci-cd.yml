@@ -1,0 +1,59 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/pipeline-demo
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci
+        working-directory: app
+      - name: Test
+        run: npm test
+        working-directory: app
+      - name: Build image
+        run: |
+          docker build -t $IMAGE:${{ github.sha }} \
+            --build-arg BUILD_NUMBER=${{ github.run_number }} \
+            --build-arg GIT_SHA=${{ github.sha }} \
+            --build-arg DEPLOYED_BY="GitHub Actions" app
+          docker save $IMAGE:${{ github.sha }} -o image.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - name: Push to GitHub Container Registry
+        run: |
+          docker load -i image.tar
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+      - name: Deploy and smoke test
+        run: |
+          docker run -d --name app -p 8080:3000 $IMAGE:latest
+          sleep 3
+          curl -sf http://localhost:8080/health

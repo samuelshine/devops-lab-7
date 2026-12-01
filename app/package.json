@@ -1,0 +1,12 @@
+{
+  "name": "pipeline-demo",
+  "version": "1.0.0",
+  "description": "Lab 7 demo app for Jenkins and GitHub Actions pipelines",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "author": "Samuel Shine",
+  "license": "MIT"
+}
